@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talking to Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A one-page guide for people new to AI chat: how to brief Claude, phrases that help, what to check and what to keep private. English and Russian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column. Prompts appear as typed messages with a copy action; a marker highlight carries the key idea. */
+:root {
+  --bg: #F4F7F9;
+  --surface: #FFFFFF;
+  --ink: #16202B;
+  --muted: #56626F;
+  --line: #DAE1E7;
+  --accent: #23617E;
+  --accent-ink: #FFFFFF;
+  --mark: #FFE58A;
+  --mark-ink: #16202B;
+  --prompt: #E8F0F5;
+  --good: #2C7A57;
+  --warn: #A3471E;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E151C; --surface: #15202A; --ink: #E5ECF1; --muted: #9AA8B5; --line: #2A3743;
+    --accent: #7DBFDD; --accent-ink: #0E151C; --mark: #5B4913; --mark-ink: #FFF2C2;
+    --prompt: #1A2A36; --good: #6FCF9E; --warn: #F0A07A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E151C; --surface: #15202A; --ink: #E5ECF1; --muted: #9AA8B5; --line: #2A3743;
+  --accent: #7DBFDD; --accent-ink: #0E151C; --mark: #5B4913; --mark-ink: #FFF2C2;
+  --prompt: #1A2A36; --good: #6FCF9E; --warn: #F0A07A; color-scheme: dark;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+mark { background: var(--mark); color: var(--mark-ink); padding: 0 .15em; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* top bar */
+.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
+.brand { font: 700 1rem/1 var(--display); letter-spacing: -.01em; }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.lang button {
+  font: 600 .8rem/1 var(--body); letter-spacing: .06em; border: 0; background: transparent; color: var(--muted);
+  padding: .45rem .8rem; border-radius: 999px; cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* sections */
+article { display: grid; gap: 2.75rem; padding-block: 2.5rem 3rem; }
+section { display: grid; gap: 1rem; min-width: 0; }
+.eyebrow { margin: 0; font: 600 .78rem/1.3 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font: 700 clamp(2rem, 6vw, 3rem)/1.08 var(--display); letter-spacing: -.025em; text-wrap: balance; }
+h2 { margin: 0; font: 700 1.45rem/1.2 var(--display); letter-spacing: -.015em; text-wrap: balance; }
+p { margin: 0; }
+.lead { font-size: 1.125rem; color: var(--muted); max-width: 38rem; }
+.note { color: var(--muted); font-size: .95rem; }
+
+/* facts */
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.facts li { padding: .9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.facts strong { display: block; font-weight: 600; }
+.facts span { color: var(--muted); }
+
+/* recipe */
+.recipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.step { display: grid; gap: .35rem; align-content: start; padding: .85rem .9rem; border-top: 3px solid var(--accent); background: var(--surface); border-radius: 0 0 8px 8px; }
+.step .k { font: 600 .75rem/1.2 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+.step .v { font: 400 .92rem/1.45 var(--mono); }
+@media (max-width: 680px) { .recipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 400px) { .recipe { grid-template-columns: 1fr; } }
+
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .75rem; }
+@media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+.ex { margin: 0; display: grid; gap: .5rem; align-content: start; }
+.ex figcaption { font: 600 .75rem/1.2 var(--body); letter-spacing: .07em; text-transform: uppercase; }
+.ex.weak figcaption { color: var(--warn); }
+.ex.strong figcaption { color: var(--good); }
+.msg { font: 400 .92rem/1.55 var(--mono); background: var(--prompt); padding: .9rem 1rem; border-radius: 12px 12px 12px 3px; }
+.ex.weak .msg { color: var(--muted); }
+
+/* phrases */
+.phrases { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.phrases li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.say { font: 500 .95rem/1.45 var(--mono); }
+.when { grid-column: 1; color: var(--muted); font-size: .88rem; }
+.copy {
+  grid-column: 2; grid-row: 1 / span 2; font: 600 .8rem/1 var(--body); color: var(--accent); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; padding: .5rem .85rem; cursor: pointer; white-space: nowrap;
+}
+.copy:hover { border-color: var(--accent); }
+.copy.ok { color: var(--good); border-color: var(--good); }
+
+/* lists */
+.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: .55rem; }
+.plain li::marker { color: var(--accent); }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+@media (max-width: 680px) { .split { grid-template-columns: 1fr; } }
+.box { padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: grid; gap: .4rem; align-content: start; }
+.box h3 { margin: 0; font: 600 .78rem/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.box.check h3 { color: var(--good); }
+.box.keep h3 { color: var(--warn); }
+
+/* tasks */
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; counter-reset: t; }
+.tasks label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: start; padding: .75rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.tasks input { width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; accent-color: var(--accent); }
+.tasks input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+
+/* next */
+.next { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.next li { display: grid; gap: .15rem; }
+.next a { font-weight: 600; }
+.next span { color: var(--muted); font-size: .95rem; }
+
+/* fields */
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip {
+  font: 500 .85rem/1.2 var(--body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: .5rem .8rem; cursor: pointer; text-align: left;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fields { display: grid; gap: .75rem; }
+.field { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.field h3 { margin: 0; font: 700 1.1rem/1.25 var(--display); letter-spacing: -.01em; }
+.field .phrases li:last-child { border-bottom: 0; }
+.caution { font-size: .92rem; color: var(--muted); border-left: 3px solid var(--warn); padding-left: .75rem; }
+.caution strong { color: var(--warn); font-weight: 600; }
+
+/* learning resources */
+.learn { display: grid; gap: 1.5rem; }
+.learn h3 { margin: 0 0 .4rem; font: 600 .78rem/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.res { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.res li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.res a { font-weight: 600; }
+.res .meta { font: 400 .8rem/1.3 var(--mono); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.res .desc { grid-column: 1 / -1; color: var(--muted); font-size: .92rem; }
+
+footer { border-top: 1px solid var(--line); padding-block: 1.25rem 2rem; color: var(--muted); font-size: .85rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy, .lang button { transition: background-color .15s, color .15s, border-color .15s; }
+}
+@media print {
+  .top, .copy, .chips { display: none !important; }
+  .field[hidden] { display: grid !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  article { padding-block: 0; gap: 1.4rem; }
+  .facts li, .step, .box, .tasks label, .msg { border-color: #bbb; background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-row">
+    <span class="brand">Talking to Claude</span>
+    <div class="lang" role="group" aria-label="Language / Язык">
+      <button type="button" id="btn-en" data-set="en" aria-pressed="true">EN</button>
+      <button type="button" id="btn-ru" data-set="ru" aria-pressed="false">RU</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ ENGLISH ============ -->
+<article id="lang-en" lang="en">
+  <section>
+    <p class="eyebrow">A one-page guide for people new to AI chat</p>
+    <h1>Brief it like a <mark>smart new colleague</mark>.</h1>
+    <p class="lead">You don't need to install anything, and you can't break it. Open claude.ai in your browser, describe the task the way you would to someone clever who doesn't know your situation yet, then refine.</p>
+  </section>
+
+  <section>
+    <h2>Before you start</h2>
+    <ul class="facts">
+      <li><strong>Nothing to install.</strong> <span>claude.ai works in any browser, like any other website. The desktop and phone apps are optional.</span></li>
+      <li><strong>You can't break anything.</strong> <span>A bad answer costs nothing. Rephrase the question, or start a new chat.</span></li>
+      <li><strong>Use your own account.</strong> <span>Sign up yourself, with your own email. Accounts are personal and can't be passed to someone else. Claude isn't available in every country: <a href="https://www.anthropic.com/supported-countries">check the list</a>.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The recipe</h2>
+    <div class="recipe">
+      <div class="step"><span class="k">Who you are</span><span class="v">I'm a financial analyst.</span></div>
+      <div class="step"><span class="k">What you need</span><span class="v">Summarise the attached report.</span></div>
+      <div class="step"><span class="k">Who it's for</span><span class="v">My manager, who isn't technical.</span></div>
+      <div class="step"><span class="k">What shape</span><span class="v">Five bullets and a short table.</span></div>
+    </div>
+    <p class="note">Add context, and an example of a good result if you have one. The more you put in, the better the answer.</p>
+    <div class="compare">
+      <figure class="ex weak">
+        <figcaption>Vague</figcaption>
+        <p class="msg">Analyse this data.</p>
+      </figure>
+      <figure class="ex strong">
+        <figcaption>Clear</figcaption>
+        <p class="msg">I'm an analyst preparing a monthly report for my manager, who isn't technical. The attached table has sales from January to October. Find the three most important trends, explain each in one or two plain sentences, and flag anything that looks like a data error. Format: a short bulleted list, then a summary table.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Phrases that help</h2>
+    <p class="note">The first answer is a draft. Steer it with plain words.</p>
+    <ul class="phrases">
+      <li><span class="say">Ask me questions before you answer.</span><span class="when">When you're not sure how to describe the task</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Give me three different versions.</span><span class="when">To have something to choose from</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Shorter, please. Keep only the main points.</span><span class="when">When the answer runs long</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Explain this as you would to someone new to the field.</span><span class="when">For unfamiliar topics</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Put this in a table.</span><span class="when">For comparisons and numbers</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Which parts of your answer are you least sure about?</span><span class="when">Before you rely on the answer</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Show how you got this number, step by step.</span><span class="when">For any calculation</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+      <li><span class="say">Check your answer for mistakes and fix them.</span><span class="when">As a final pass</span><button type="button" class="copy" data-label="Copy" data-done="Copied">Copy</button></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Good habits</h2>
+    <ul class="plain">
+      <li>Attach the file instead of describing it: spreadsheets, CSV, PDF, screenshots of charts.</li>
+      <li>Ask for the method as well as the result: "What did you assume?"</li>
+      <li>Recalculate key numbers yourself, or ask Claude to show the formula.</li>
+      <li>Ask for the structure of a draft first, then fill it in section by section.</li>
+      <li>One topic per chat. Start a new chat for a new task.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What to check, what to keep private</h2>
+    <div class="split">
+      <div class="box check"><h3>Always check</h3><p>Numbers, dates, names, quotes, laws and links. Claude can be wrong and still sound confident.</p></div>
+      <div class="box keep"><h3>Never paste</h3><p>Passwords, passport or ID numbers, bank details, and work documents your employer hasn't cleared for AI tools.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Examples for your field</h2>
+    <p class="note">Pick your field. Replace the parts in square brackets with your own details.</p>
+    <div class="chips" role="group" aria-label="Field" data-chips></div>
+    <div class="fields" data-fields></div>
+  </section>
+
+  <section>
+    <h2>Your first day: five small tasks</h2>
+    <ol class="tasks">
+      <li><label><input type="checkbox" id="en-ex1" data-ex="1"><span>Paste an old email and ask: "Make this clearer and more polite."</span></label></li>
+      <li><label><input type="checkbox" id="en-ex2" data-ex="2"><span>Paste a confusing paragraph from a contract or report: "What does this mean in plain words?"</span></label></li>
+      <li><label><input type="checkbox" id="en-ex3" data-ex="3"><span>Ask: "What can you help someone in my job with? I work as …"</span></label></li>
+      <li><label><input type="checkbox" id="en-ex4" data-ex="4"><span>Attach a small table: "What are the three most interesting things here?"</span></label></li>
+      <li><label><input type="checkbox" id="en-ex5" data-ex="5"><span>Ask for a plan for something real: a trip, a presentation, a week of work.</span></label></li>
+    </ol>
+    <p class="note">Tick them off as you go. Your ticks stay in this browser.</p>
+  </section>
+
+  <section>
+    <h2>Keep learning</h2>
+    <p class="note">Everything below is free and in English, so it works the same in any country. On YouTube, auto-translated subtitles help if English is hard going. Once chats feel easy, try Projects in Claude: standing instructions and files in one place, so you don't explain the same thing every time.</p>
+    <div class="learn">
+      <div>
+        <h3>Courses: start here</h3>
+        <ul class="res">
+          <li><a href="https://academy.claude.com/courses/claude-101">Claude 101</a><span class="meta">2.5 h</span><span class="desc">The everyday features: chats, files, Projects, artifacts. The usual first course.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-framework-foundations">AI Fluency: Framework and foundations</a><span class="meta">4 h</span><span class="desc">How to work well with any AI: what to hand over, how to describe it, how to check the result. Certificate at the end.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-capabilities-and-limitations">AI capabilities and limitations</a><span class="meta">3.5 h</span><span class="desc">What AI does well, where it fails, and why.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Courses for your field</h3>
+        <ul class="res">
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-educators">AI Fluency for educators</a><span class="meta">4 lessons</span><span class="desc">University lecturers, teachers, course trainers.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-students">AI Fluency for students</a><span class="meta">5 lessons</span><span class="desc">Using AI for study without letting it think for you.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-creative-work">AI Fluency for creative work</a><span class="meta">8 lessons</span><span class="desc">Writers, musicians, artists, designers.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-small-businesses">AI Fluency for small businesses</a><span class="meta">8 lessons</span><span class="desc">Managers, marketing, private practice.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-nonprofits">AI Fluency for nonprofits</a><span class="meta">9 lessons</span><span class="desc">Foundations, community and public-interest work.</span></li>
+          <li><a href="https://academy.claude.com/courses/teaching-ai-fluency">Teaching AI Fluency</a><span class="meta">7 lessons</span><span class="desc">For people who teach others to use AI.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Short official videos</h3>
+        <ul class="res">
+          <li><a href="https://academy.claude.com/tutorials/getting-started-with-claude">Getting started with Claude</a><span class="meta">5 min</span></li>
+          <li><a href="https://academy.claude.com/tutorials/intro-to-projects">Intro to Projects</a><span class="meta">7 min</span></li>
+          <li><a href="https://academy.claude.com/tutorials/can-you-trust-what-ai-tells-you">Can you trust what AI tells you?</a><span class="meta">5 min</span></li>
+          <li><a href="https://academy.claude.com/tutorials/what-is-sycophancy-in-ai-models">What is sycophancy in AI models?</a><span class="meta">6 min</span><span class="desc">Why AI tends to agree with you, and how to get honest pushback.</span></li>
+          <li><a href="https://academy.claude.com/tutorials/getting-started-with-claude-in-excel">Getting started with Claude in Excel</a><span class="meta">7 min</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Longer talks on YouTube</h3>
+        <ul class="res">
+          <li><a href="https://www.youtube.com/watch?v=ysPbXH0LpIE">Prompting 101</a><span class="meta">Anthropic</span><span class="desc">Anthropic's applied AI team builds a prompt step by step on a real task. Aimed at developers, but the method works for anyone.</span></li>
+          <li><a href="https://www.youtube.com/watch?v=T9aRN5JkmL8">AI prompt engineering: A deep dive</a><span class="meta">Anthropic</span><span class="desc">A long roundtable with Anthropic's prompt experts. For when the basics feel easy.</span></li>
+          <li><a href="https://www.youtube.com/watch?v=1PRcdCu8n6M">How to Use Claude Artifacts</a><span class="meta">Kevin Stratvert</span><span class="desc">A beginner walkthrough of artifacts: small tools and pages made in a chat.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Independent guide, not affiliated with Anthropic. Links checked November 2026.</footer>
+</article>
+
+<!-- ============ RUSSIAN ============ -->
+<article id="lang-ru" lang="ru" hidden>
+  <section>
+    <p class="eyebrow">Шпаргалка на одну страницу для тех, кто только начинает</p>
+    <h1>Объясняйте задачу, как <mark>толковому новому коллеге</mark>.</h1>
+    <p class="lead">Ничего устанавливать не нужно, и сломать ничего нельзя. Откройте claude.ai в браузере, опишите задачу так, как объяснили бы её умному человеку, который ещё не знает вашей ситуации, а потом уточняйте.</p>
+  </section>
+
+  <section>
+    <h2>Перед началом</h2>
+    <ul class="facts">
+      <li><strong>Ничего не нужно устанавливать.</strong> <span>claude.ai открывается в любом браузере, как обычный сайт. Приложения для компьютера и телефона — по желанию.</span></li>
+      <li><strong>Сломать ничего нельзя.</strong> <span>Неудачный ответ ничего не стоит. Переформулируйте вопрос или начните новый чат.</span></li>
+      <li><strong>Аккаунт — только свой.</strong> <span>Регистрируйтесь сами, на свою почту. Аккаунт личный, передавать его другим нельзя. Claude доступен не во всех странах: <a href="https://www.anthropic.com/supported-countries">проверьте список</a>.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Рецепт запроса</h2>
+    <div class="recipe">
+      <div class="step"><span class="k">Кто вы</span><span class="v">Я финансовый аналитик.</span></div>
+      <div class="step"><span class="k">Что нужно</span><span class="v">Кратко изложи приложенный отчёт.</span></div>
+      <div class="step"><span class="k">Для кого</span><span class="v">Для руководителя, он не специалист.</span></div>
+      <div class="step"><span class="k">В каком виде</span><span class="v">Пять пунктов и короткая таблица.</span></div>
+    </div>
+    <p class="note">Если есть контекст или пример удачного результата, добавьте их. Чем больше вводных, тем точнее ответ.</p>
+    <div class="compare">
+      <figure class="ex weak">
+        <figcaption>Расплывчато</figcaption>
+        <p class="msg">Проанализируй эти данные.</p>
+      </figure>
+      <figure class="ex strong">
+        <figcaption>Понятно</figcaption>
+        <p class="msg">Я аналитик, готовлю ежемесячный отчёт для руководителя, он не технический специалист. В приложенной таблице продажи с января по октябрь. Найди три самых важных тренда, объясни каждый одним-двумя простыми предложениями и отметь всё, что похоже на ошибку в данных. Формат: короткий список, затем сводная таблица.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Фразы, которые помогают</h2>
+    <p class="note">Первый ответ — это черновик. Направляйте его простыми словами.</p>
+    <ul class="phrases">
+      <li><span class="say">Задай мне вопросы, прежде чем отвечать.</span><span class="when">Когда не знаете, как описать задачу</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">Дай три разных варианта.</span><span class="when">Чтобы было из чего выбрать</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">Короче, пожалуйста. Оставь только главное.</span><span class="when">Если ответ слишком длинный</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">Объясни так, как объяснил бы новичку в этой теме.</span><span class="when">Для незнакомых тем</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">Оформи это в виде таблицы.</span><span class="when">Для сравнений и цифр</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">В каких частях ответа ты меньше всего уверен?</span><span class="when">Прежде чем опираться на ответ</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">Покажи по шагам, как ты получил это число.</span><span class="when">Для любых расчётов</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+      <li><span class="say">Проверь свой ответ на ошибки и исправь их.</span><span class="when">Как финальная проверка</span><button type="button" class="copy" data-label="Копировать" data-done="Скопировано">Копировать</button></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Полезные привычки</h2>
+    <ul class="plain">
+      <li>Прикладывайте сам файл, а не описывайте его: таблицы, CSV, PDF, скриншоты графиков.</li>
+      <li>Спрашивайте не только результат, но и метод: «Какие допущения ты сделал?»</li>
+      <li>Ключевые цифры пересчитывайте сами или просите показать формулу.</li>
+      <li>Сначала попросите структуру черновика, потом заполняйте её по разделам.</li>
+      <li>Одна тема — один чат. Для новой задачи начинайте новый.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Что проверять и чего не вставлять</h2>
+    <div class="split">
+      <div class="box check"><h3>Всегда проверяйте</h3><p>Цифры, даты, имена, цитаты, законы и ссылки. Claude может ошибаться и при этом звучать уверенно.</p></div>
+      <div class="box keep"><h3>Никогда не вставляйте</h3><p>Пароли, номера паспорта и других документов, банковские реквизиты и рабочие документы, которые работодатель не разрешил загружать в ИИ-сервисы.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Примеры для вашей сферы</h2>
+    <p class="note">Выберите свою сферу. Части в квадратных скобках замените своими данными.</p>
+    <div class="chips" role="group" aria-label="Сфера" data-chips></div>
+    <div class="fields" data-fields></div>
+  </section>
+
+  <section>
+    <h2>Первый день: пять небольших заданий</h2>
+    <ol class="tasks">
+      <li><label><input type="checkbox" id="ru-ex1" data-ex="1"><span>Вставьте старое письмо и попросите: «Сделай его понятнее и вежливее».</span></label></li>
+      <li><label><input type="checkbox" id="ru-ex2" data-ex="2"><span>Вставьте непонятный абзац из договора или отчёта: «Что это значит простыми словами?»</span></label></li>
+      <li><label><input type="checkbox" id="ru-ex3" data-ex="3"><span>Спросите: «Чем ты можешь помочь человеку моей профессии? Я работаю …»</span></label></li>
+      <li><label><input type="checkbox" id="ru-ex4" data-ex="4"><span>Приложите небольшую таблицу: «Какие три вещи здесь самые интересные?»</span></label></li>
+      <li><label><input type="checkbox" id="ru-ex5" data-ex="5"><span>Попросите план для реального дела: поездки, презентации, рабочей недели.</span></label></li>
+    </ol>
+    <p class="note">Отмечайте выполненные. Галочки сохраняются в этом браузере.</p>
+  </section>
+
+  <section>
+    <h2>Учиться дальше</h2>
+    <p class="note">Всё ниже бесплатно и на английском, поэтому одинаково подходит для любой страны. На YouTube помогут автоматически переведённые субтитры. Когда чаты станут привычными, попробуйте «Проекты» в Claude: постоянные инструкции и файлы в одном месте, чтобы не объяснять одно и то же каждый раз.</p>
+    <div class="learn">
+      <div>
+        <h3>Курсы: с чего начать</h3>
+        <ul class="res">
+          <li><a href="https://academy.claude.com/courses/claude-101">Claude 101</a><span class="meta">2,5 ч</span><span class="desc">Повседневные возможности: чаты, файлы, проекты, артефакты. Обычно его проходят первым.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-framework-foundations">AI Fluency: Framework and foundations</a><span class="meta">4 ч</span><span class="desc">Как хорошо работать с любым ИИ: что поручать, как описывать, как проверять результат. В конце сертификат.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-capabilities-and-limitations">AI capabilities and limitations</a><span class="meta">3,5 ч</span><span class="desc">Что ИИ делает хорошо, где ошибается и почему.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Курсы для вашей сферы</h3>
+        <ul class="res">
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-educators">AI Fluency for educators</a><span class="meta">4 урока</span><span class="desc">Преподаватели вузов, учителя, ведущие курсов.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-students">AI Fluency for students</a><span class="meta">5 уроков</span><span class="desc">Как учиться с ИИ и не давать ему думать за вас.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-creative-work">AI Fluency for creative work</a><span class="meta">8 уроков</span><span class="desc">Писатели, музыканты, художники, дизайнеры.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-small-businesses">AI Fluency for small businesses</a><span class="meta">8 уроков</span><span class="desc">Руководители, маркетинг, частная практика.</span></li>
+          <li><a href="https://academy.claude.com/courses/ai-fluency-for-nonprofits">AI Fluency for nonprofits</a><span class="meta">9 уроков</span><span class="desc">Фонды, общественные и некоммерческие проекты.</span></li>
+          <li><a href="https://academy.claude.com/courses/teaching-ai-fluency">Teaching AI Fluency</a><span class="meta">7 уроков</span><span class="desc">Для тех, кто учит других работать с ИИ.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Короткие официальные видео</h3>
+        <ul class="res">
+          <li><a href="https://academy.claude.com/tutorials/getting-started-with-claude">Getting started with Claude</a><span class="meta">5 мин</span><span class="desc">Первые шаги в Claude.</span></li>
+          <li><a href="https://academy.claude.com/tutorials/intro-to-projects">Intro to Projects</a><span class="meta">7 мин</span><span class="desc">Что такое проекты и зачем они.</span></li>
+          <li><a href="https://academy.claude.com/tutorials/can-you-trust-what-ai-tells-you">Can you trust what AI tells you?</a><span class="meta">5 мин</span><span class="desc">Можно ли доверять ответам ИИ.</span></li>
+          <li><a href="https://academy.claude.com/tutorials/what-is-sycophancy-in-ai-models">What is sycophancy in AI models?</a><span class="meta">6 мин</span><span class="desc">Почему ИИ склонен с вами соглашаться и как добиться честных возражений.</span></li>
+          <li><a href="https://academy.claude.com/tutorials/getting-started-with-claude-in-excel">Getting started with Claude in Excel</a><span class="meta">7 мин</span><span class="desc">Claude прямо в Excel.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Длинные выступления на YouTube</h3>
+        <ul class="res">
+          <li><a href="https://www.youtube.com/watch?v=ysPbXH0LpIE">Prompting 101</a><span class="meta">Anthropic</span><span class="desc">Команда Anthropic шаг за шагом строит запрос для реальной задачи. Рассчитано на разработчиков, но метод подходит всем.</span></li>
+          <li><a href="https://www.youtube.com/watch?v=T9aRN5JkmL8">AI prompt engineering: A deep dive</a><span class="meta">Anthropic</span><span class="desc">Долгий круглый стол специалистов Anthropic по запросам. Когда основы уже кажутся простыми.</span></li>
+          <li><a href="https://www.youtube.com/watch?v=1PRcdCu8n6M">How to Use Claude Artifacts</a><span class="meta">Kevin Stratvert</span><span class="desc">Разбор артефактов для начинающих: небольшие инструменты и страницы прямо в чате.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Независимая шпаргалка, не связана с Anthropic. Ссылки проверены в ноябре 2026 года.</footer>
+</article>
+
+</main>
+
+<script>
+(function () {
+  var LANG_KEY = "ttc-lang", EX_KEY = "ttc-tasks";
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function setLang(l) {
+    if (l !== "ru") l = "en";
+    document.getElementById("lang-en").hidden = l !== "en";
+    document.getElementById("lang-ru").hidden = l !== "ru";
+    document.documentElement.lang = l;
+    var btns = document.querySelectorAll("[data-set]");
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", String(btns[i].getAttribute("data-set") === l));
+    write(LANG_KEY, l);
+  }
+  function fromHash() { return location.hash === "#ru" ? "ru" : location.hash === "#en" ? "en" : null; }
+  var nav = (navigator.language || "").toLowerCase();
+  setLang(fromHash() || read(LANG_KEY) || (nav.indexOf("ru") === 0 ? "ru" : "en"));
+  window.addEventListener("hashchange", function () { var h = fromHash(); if (h) setLang(h); });
+
+  var btns = document.querySelectorAll("[data-set]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set");
+      setLang(l);
+      try { history.replaceState(null, "", "#" + l); } catch (e) {}
+    });
+  }
+
+  // first-day checklist, shared between both languages
+  var done = {};
+  try { done = JSON.parse(read(EX_KEY) || "{}") || {}; } catch (e) { done = {}; }
+  var boxes = document.querySelectorAll("input[data-ex]");
+  for (var j = 0; j < boxes.length; j++) {
+    boxes[j].checked = !!done[boxes[j].getAttribute("data-ex")];
+    boxes[j].addEventListener("change", function () {
+      var n = this.getAttribute("data-ex"), on = this.checked;
+      done[n] = on;
+      var same = document.querySelectorAll('input[data-ex="' + n + '"]');
+      for (var k = 0; k < same.length; k++) same[k].checked = on;
+      write(EX_KEY, JSON.stringify(done));
+    });
+  }
+
+  // examples by field
+  var FIELDS = [
+    { id: "teach",
+      en: { n: "Teachers and lecturers", p: [
+        "I teach a second-year university course on [topic]. Draft a 90-minute seminar plan with one group activity and three discussion questions.",
+        "Here is the text of my lesson. Rewrite it for B1-level English speakers without losing the key ideas.",
+        "List five ways students commonly misunderstand [concept], and how to address each in class."],
+        c: "Check facts and sources before they reach the classroom. Don't paste students' names, grades or personal details." },
+      ru: { n: "Преподаватели и учителя", p: [
+        "Я веду курс по [тема] для второго курса университета. Составь план семинара на 90 минут с одним групповым заданием и тремя вопросами для обсуждения.",
+        "Вот текст моего занятия. Перепиши его для англоязычных слушателей уровня B1, не теряя главных мыслей.",
+        "Назови пять типичных ошибок студентов в понимании [понятие] и как разобрать каждую на занятии."],
+        c: "Проверяйте факты и источники до того, как нести их на занятие. Не вставляйте имена, оценки и личные данные учеников." } },
+    { id: "study",
+      en: { n: "University students", p: [
+        "Explain [concept] in simple terms, then ask me three questions to check I understood.",
+        "Here's my essay draft. Don't rewrite it. Point out the weakest arguments and where I need evidence.",
+        "Make a two-week revision plan for my [subject] exam, one hour a day."],
+        c: "Follow your university's rules on AI use. Claude can invent references, so find every source yourself." },
+      ru: { n: "Студенты", p: [
+        "Объясни [понятие] простыми словами, а потом задай мне три вопроса, чтобы проверить, понял ли я.",
+        "Вот черновик моего эссе. Не переписывай его. Укажи самые слабые аргументы и где не хватает доказательств.",
+        "Составь план подготовки к экзамену по [предмет] на две недели, по часу в день."],
+        c: "Соблюдайте правила своего вуза об использовании ИИ. Claude может выдумать источник, поэтому каждую ссылку находите сами." } },
+    { id: "psy",
+      en: { n: "Psychologists and therapists", p: [
+        "Help me prepare a one-page psychoeducation handout on sleep and anxiety for adult clients, in plain language.",
+        "I'm preparing a talk on attachment theory for colleagues. Give me a structure, the main debates in the field, and the points I should verify.",
+        "Here's my view for a case discussion, with no identifying details. Argue the opposite position as strongly as you can."],
+        c: "Never paste anything that could identify a client: names, dates, places, unique details. Claude doesn't replace supervision, and it tends to agree with you, so ask it to push back." },
+      ru: { n: "Психологи, психотерапевты, психоаналитики", p: [
+        "Помоги подготовить памятку на одну страницу о сне и тревоге для взрослых клиентов, простым языком.",
+        "Готовлю доклад о теории привязанности для коллег. Предложи структуру, главные споры в этой области и что мне стоит перепроверить.",
+        "Вот моя позиция для разбора случая, без личных данных. Аргументируй противоположную позицию как можно сильнее."],
+        c: "Никогда не вставляйте то, по чему можно узнать клиента: имена, даты, места, уникальные детали. Claude не заменяет супервизию и склонен с вами соглашаться, поэтому просите его возражать." } },
+    { id: "med",
+      en: { n: "Doctors", p: [
+        "Rewrite this explanation of a treatment plan in plain language a patient without medical training can follow.",
+        "Summarise the attached clinical guideline: key recommendations, levels of evidence, and what changed from the previous version."],
+        c: "No patient-identifying data. Check every drug, dose and recommendation against the primary source. Clinical decisions stay with you." },
+      ru: { n: "Врачи", p: [
+        "Перепиши это объяснение плана лечения простым языком, понятным пациенту без медицинского образования.",
+        "Кратко изложи приложенные клинические рекомендации: главные положения, уровни доказательности и что изменилось по сравнению с прошлой версией."],
+        c: "Никаких данных, по которым можно узнать пациента. Каждый препарат, дозу и рекомендацию сверяйте с первоисточником. Клинические решения принимаете вы." } },
+    { id: "hum",
+      en: { n: "Anthropology, philosophy, art history", p: [
+        "I'm researching [practice or ritual] in cultural anthropology. Map the main theoretical approaches and key authors, and mark where you're unsure.",
+        "Act as a sceptical reviewer. Here is my argument: find its weakest premise and the strongest objection.",
+        "Here's a photo of a painting. Describe its composition and use of colour, then suggest questions for an art-historical analysis."],
+        c: "Claude can misattribute quotes and invent references. Check every citation against the original text." },
+      ru: { n: "Антропология, философия, искусствоведение", p: [
+        "Я изучаю [практика или ритуал] в культурной антропологии. Опиши основные теоретические подходы и ключевых авторов, отметь, в чём ты не уверен.",
+        "Выступи скептичным рецензентом. Вот мой аргумент: найди самую слабую посылку и самое сильное возражение.",
+        "Вот фотография картины. Опиши композицию и работу с цветом, затем предложи вопросы для искусствоведческого анализа."],
+        c: "Claude может перепутать автора цитаты или выдумать источник. Каждую ссылку проверяйте по оригиналу." } },
+    { id: "words",
+      en: { n: "Writers, journalists, translators", p: [
+        "Here's a chapter of my novel. Where does the pace drop? Don't rewrite it; point me to the paragraphs.",
+        "Here's my interview transcript. Pull out the five strongest quotes and list the claims that need fact-checking.",
+        "Here's the original and my translation. Flag places where meaning, tone or terminology drifted, and explain why."],
+        c: "Fact-check everything before publication. Protect your sources and your clients' texts." },
+      ru: { n: "Писатели, журналисты, переводчики", p: [
+        "Вот глава моего романа. Где проседает темп? Не переписывай, просто укажи абзацы.",
+        "Вот расшифровка интервью. Выбери пять самых сильных цитат и перечисли утверждения, которые нужно проверить.",
+        "Вот оригинал и мой перевод. Отметь места, где уплыли смысл, тон или терминология, и объясни почему."],
+        c: "Перед публикацией проверяйте все факты. Берегите источники и тексты клиентов." } },
+    { id: "music",
+      en: { n: "Musicians, composers, vocalists", p: [
+        "Make a four-week practice plan for a vocalist preparing [piece], 30 minutes a day, with warm-ups and a goal for each week.",
+        "Write programme notes for a concert of [works]: about 150 words per piece, for a general audience.",
+        "Explain the harmony of a ii–V–I progression in C major. Then suggest three reharmonisations and what each one changes."],
+        c: "Check historical facts and dates. Claude won't reproduce other people's copyrighted lyrics, but it can work with your own." },
+      ru: { n: "Музыканты, композиторы, вокалисты", p: [
+        "Составь план занятий на четыре недели для вокалиста, который готовит [произведение]: по 30 минут в день, с распевками и целью на каждую неделю.",
+        "Напиши аннотации к концерту из [произведения]: примерно по 150 слов на каждое, для широкой публики.",
+        "Объясни гармонию последовательности II–V–I в до мажоре. Затем предложи три варианта реармонизации и что меняет каждый."],
+        c: "Проверяйте исторические факты и даты. Чужие тексты песен, защищённые авторским правом, Claude не воспроизводит, а со своими можно работать." } },
+    { id: "visual",
+      en: { n: "Artists, designers, architects", p: [
+        "Help me write an artist statement for an exhibition about [theme]: 150 words, no jargon.",
+        "Here's a screenshot of my layout. Critique the hierarchy, spacing and contrast, and list concrete fixes.",
+        "Draft a briefing questionnaire for a client building a private house: needs, budget, site, timeline."],
+        c: "Building codes and standards differ by country. Check them in official sources, not in a chat." },
+      ru: { n: "Художники, дизайнеры, архитекторы", p: [
+        "Помоги написать текст художника для выставки на тему [тема]: 150 слов, без жаргона.",
+        "Вот скриншот моего макета. Разбери иерархию, отступы и контраст и перечисли конкретные правки.",
+        "Составь опросник для заказчика частного дома: потребности, бюджет, участок, сроки."],
+        c: "Строительные нормы и стандарты в каждой стране свои. Сверяйте их с официальными источниками, а не с чатом." } },
+    { id: "mkt",
+      en: { n: "Marketing", p: [
+        "Here's our product and audience. Give me five positioning angles, each with a one-line message and its main risk.",
+        "Read this landing page as a sceptical customer. What would make you leave?"],
+        c: "Check every claim about competitors and numbers, and your country's advertising rules." },
+      ru: { n: "Маркетинг", p: [
+        "Вот наш продукт и аудитория. Предложи пять вариантов позиционирования, для каждого — сообщение в одну строку и главный риск.",
+        "Прочитай этот лендинг глазами недоверчивого клиента. Что заставило бы тебя уйти?"],
+        c: "Проверяйте каждое утверждение о конкурентах и цифрах, а также законы о рекламе в своей стране." } },
+    { id: "law",
+      en: { n: "Lawyers", p: [
+        "Summarise this contract: parties, obligations, deadlines, termination terms, and any clauses that look unusual.",
+        "Explain this clause in plain language for a client, then list the questions I should ask them."],
+        c: "Claude can invent cases and article numbers. Check every reference in an official database. Mind client confidentiality and your firm's rules." },
+      ru: { n: "Юристы", p: [
+        "Кратко изложи договор: стороны, обязательства, сроки, условия расторжения и пункты, которые выглядят необычно.",
+        "Объясни этот пункт простыми словами для клиента, затем перечисли вопросы, которые мне стоит ему задать."],
+        c: "Claude может выдумать судебное дело или номер статьи. Каждую ссылку проверяйте по официальной базе. Помните о конфиденциальности клиента и правилах своей фирмы." } },
+    { id: "build",
+      en: { n: "Construction", p: [
+        "Make a checklist for accepting finished plastering work in an apartment: what to inspect, which tools to use, typical defects.",
+        "Write a clear message to a client explaining why the schedule moved by two weeks, with the new dates and the reasons."],
+        c: "Codes, standards and load calculations come from official documents and a qualified engineer, not from a chat." },
+      ru: { n: "Строители", p: [
+        "Составь чек-лист приёмки штукатурных работ в квартире: что проверять, какими инструментами, типичные дефекты.",
+        "Напиши понятное сообщение заказчику о том, почему сроки сдвинулись на две недели: новые даты и причины."],
+        c: "Нормы, стандарты и расчёты нагрузок берутся из официальных документов и у квалифицированного инженера, а не из чата." } },
+    { id: "analyst",
+      en: { n: "Business and financial analysts", p: [
+        "Here's the table. Before I analyse it, find anomalies and possible data errors.",
+        "Turn these meeting notes into user stories with acceptance criteria.",
+        "Build a sensitivity table: how does profit change if price moves ±10% and volume ±20%? Show the formulas."],
+        c: "Recalculate key figures yourself. Don't upload financial data your company hasn't cleared for AI tools." },
+      ru: { n: "Бизнес- и финансовые аналитики", p: [
+        "Вот таблица. Прежде чем я начну анализ, найди аномалии и возможные ошибки в данных.",
+        "Преврати эти заметки со встречи в пользовательские истории с критериями приёмки.",
+        "Построй таблицу чувствительности: как меняется прибыль, если цена сдвигается на ±10%, а объём на ±20%? Покажи формулы."],
+        c: "Ключевые цифры пересчитывайте сами. Не загружайте финансовые данные, которые компания не разрешила передавать в ИИ-сервисы." } },
+    { id: "sec",
+      en: { n: "Information security", p: [
+        "Explain this section of our security policy to non-technical staff as five short rules.",
+        "Here's a phishing email with personal details removed. List the warning signs and write a short training note.",
+        "Draft an incident-response checklist for a small office of 20 people."],
+        c: "Never paste secrets, keys, real logs with credentials, or internal addresses. Follow your company's AI policy." },
+      ru: { n: "Информационная безопасность", p: [
+        "Объясни этот раздел нашей политики безопасности сотрудникам без технической подготовки в виде пяти коротких правил.",
+        "Вот фишинговое письмо без личных данных. Перечисли признаки фишинга и напиши короткую памятку для обучения.",
+        "Составь чек-лист реагирования на инциденты для небольшого офиса на 20 человек."],
+        c: "Никогда не вставляйте секреты, ключи, настоящие логи с учётными данными или внутренние адреса. Следуйте политике компании об ИИ." } },
+    { id: "lead",
+      en: { n: "Managers and leaders", p: [
+        "Here are my meeting notes. Turn them into decisions, owners and deadlines.",
+        "I need to tell my team about a restructuring. Draft a calm, honest message and list the questions people are likely to ask."],
+        c: "Don't paste personal data about employees. Decisions about people stay with people." },
+      ru: { n: "Руководители проектов и организаций", p: [
+        "Вот мои заметки со встречи. Преврати их в решения, ответственных и сроки.",
+        "Мне нужно рассказать команде о реструктуризации. Напиши спокойное, честное сообщение и перечисли вопросы, которые, скорее всего, зададут."],
+        c: "Не вставляйте личные данные сотрудников. Решения о людях принимают люди." } }
+  ];
+  var UI = {
+    en: { all: "All fields", copy: "Copy", done: "Copied", careful: "Careful: " },
+    ru: { all: "Все сферы", copy: "Копировать", done: "Скопировано", careful: "Осторожно: " }
+  };
+  var FIELD_KEY = "ttc-field";
+  function make(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function chip(id, label) {
+    var b = make("button", "chip", label);
+    b.type = "button"; b.setAttribute("data-field", id); b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { selectField(id); });
+    return b;
+  }
+  var arts = document.querySelectorAll("article[lang]");
+  for (var a = 0; a < arts.length; a++) {
+    var lg = arts[a].getAttribute("lang"), ui = UI[lg];
+    var chipBox = arts[a].querySelector("[data-chips]"), fieldBox = arts[a].querySelector("[data-fields]");
+    if (!chipBox || !fieldBox) continue;
+    for (var f = 0; f < FIELDS.length; f++) {
+      var d = FIELDS[f][lg];
+      chipBox.appendChild(chip(FIELDS[f].id, d.n));
+      var card = make("div", "field");
+      card.setAttribute("data-field-card", FIELDS[f].id);
+      card.appendChild(make("h3", null, d.n));
+      var ul = make("ul", "phrases");
+      for (var q = 0; q < d.p.length; q++) {
+        var li = make("li");
+        li.appendChild(make("span", "say", d.p[q]));
+        var cb = make("button", "copy", ui.copy);
+        cb.type = "button"; cb.setAttribute("data-label", ui.copy); cb.setAttribute("data-done", ui.done);
+        li.appendChild(cb);
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      var cau = make("p", "caution");
+      cau.appendChild(make("strong", null, ui.careful));
+      cau.appendChild(document.createTextNode(d.c));
+      card.appendChild(cau);
+      fieldBox.appendChild(card);
+    }
+    chipBox.appendChild(chip("all", ui.all));
+  }
+  function selectField(id) {
+    var known = id === "all";
+    for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i].id === id) known = true;
+    if (!known) id = FIELDS[0].id;
+    var chips = document.querySelectorAll(".chip");
+    for (var c = 0; c < chips.length; c++) chips[c].setAttribute("aria-pressed", String(chips[c].getAttribute("data-field") === id));
+    var cards = document.querySelectorAll("[data-field-card]");
+    for (var k = 0; k < cards.length; k++) cards[k].hidden = id !== "all" && cards[k].getAttribute("data-field-card") !== id;
+    write(FIELD_KEY, id);
+  }
+  selectField(read(FIELD_KEY) || FIELDS[0].id);
+
+  // copy phrases
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".copy") : null;
+    if (!b) return;
+    var say = b.parentElement.querySelector(".say");
+    function ok() {
+      b.textContent = b.getAttribute("data-done"); b.classList.add("ok");
+      setTimeout(function () { b.textContent = b.getAttribute("data-label"); b.classList.remove("ok"); }, 1500);
+    }
+    function select() {
+      var r = document.createRange(); r.selectNodeContents(say);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(say.textContent).then(ok, select);
+    } else { select(); }
+  });
+})();
+</script>
+</body>
+</html>
