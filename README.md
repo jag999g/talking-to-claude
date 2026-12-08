@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/preview.png" alt="Talking to Claude — one-page guide" width="100%">
+</p>
+
 # Talking to Claude
 
 Шпаргалка на одну страницу для тех, кто только начинает работать с Claude. Есть английская и русская версии, язык переключается кнопками EN / RU.
@@ -26,3 +30,16 @@
 Тексты для обоих языков лежат прямо в `index.html`: английский в блоке `<article id="lang-en">`, русский в `<article id="lang-ru">`. После правки загрузите файл заново. GitHub Pages и Vercel обновят страницу сами.
 
 Это независимая шпаргалка, она не связана с Anthropic.
+
+## Лицензия
+
+Проект распространяется по лицензии
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+
+Вы можете свободно **делиться** и **адаптировать** материал, в том числе в коммерческих целях,
+при условии указания авторства:
+
+> «Talking to Claude», автор [Jag999g](https://github.com/jag999g),
+> лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Полный текст лицензии — в файле [LICENSE](LICENSE).
